@@ -1,17 +1,105 @@
-﻿using Microsoft.EntityFrameworkCore;
-using CentroSalud.Entity;
+﻿using CentroSalud.Entity;
+using Microsoft.EntityFrameworkCore;
 
-namespace CentroSalud.DAL.Data
+namespace CentroSalud.DAL.Data;
+
+public class DbCentroSaludContext : DbContext
 {
-    public class DbCentroSaludContext : DbContext
+    public DbCentroSaludContext(DbContextOptions<DbCentroSaludContext> options)
+        : base(options)
     {
-        public DbCentroSaludContext(DbContextOptions<DbCentroSaludContext> options)
-            : base(options)
-        {
-        }
+    }
 
-        public DbSet<Especialidad> Especialidades { get; set; }
-        public DbSet<Medico> Medicos { get; set; }
-        public DbSet<Paciente> Pacientes { get; set; }
+    // Cada DbSet será una tabla en la base de datos
+    public DbSet<Especialidad> Especialidades { get; set; }
+    public DbSet<Medico> Medicos { get; set; }
+    public DbSet<Paciente> Pacientes { get; set; }
+    public DbSet<Departamento> Departamentos { get; set; }
+    public DbSet<Empleado> Empleados { get; set; }
+    public DbSet<Rol> Roles { get; set; }
+    public DbSet<Usuario> Usuarios { get; set; }
+    public DbSet<Menu> Menus { get; set; }
+    public DbSet<RolMenu> RolMenus { get; set; }
+    public DbSet<Cita> Citas { get; set; }
+    public DbSet<Configuracion> Configuraciones { get; set; }
+    public DbSet<NumeroCorrelativo> NumerosCorrelativos { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Especialidad (1) -> Medico (muchos)
+        modelBuilder.Entity<Especialidad>(entity =>
+        {
+            entity.HasKey(e => e.IdEspecialidad);
+            entity.HasMany(e => e.Medicos)
+                  .WithOne(m => m.Especialidad)
+                  .HasForeignKey(m => m.IdEspecialidad)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Medico (1) -> Cita (muchos)
+        modelBuilder.Entity<Medico>(entity =>
+        {
+            entity.HasKey(m => m.IdMedico);
+            entity.HasMany(m => m.Citas)
+                  .WithOne(c => c.Medico)
+                  .HasForeignKey(c => c.IdMedico)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Paciente (1) -> Cita (muchos)
+        modelBuilder.Entity<Paciente>(entity =>
+        {
+            entity.HasKey(p => p.IdPaciente);
+            entity.HasMany(p => p.Citas)
+                  .WithOne(c => c.Paciente)
+                  .HasForeignKey(c => c.IdPaciente)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Departamento (1) -> Empleado (muchos)
+        modelBuilder.Entity<Departamento>(entity =>
+        {
+            entity.HasKey(d => d.IdDepartamento);
+            entity.HasMany(d => d.Empleados)
+                  .WithOne(e => e.Departamento)
+                  .HasForeignKey(e => e.IdDepartamento)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Rol (1) -> Usuario (muchos) y Rol (1) -> RolMenu (muchos)
+        modelBuilder.Entity<Rol>(entity =>
+        {
+            entity.HasKey(r => r.IdRol);
+            entity.HasMany(r => r.Usuarios)
+                  .WithOne(u => u.Rol)
+                  .HasForeignKey(u => u.IdRol)
+                  .OnDelete(DeleteBehavior.Restrict);
+            entity.HasMany(r => r.RolMenus)
+                  .WithOne(rm => rm.Rol)
+                  .HasForeignKey(rm => rm.IdRol)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Menu (1) -> RolMenu (muchos) y Menu padre (1) -> Menu hijos (muchos)
+        modelBuilder.Entity<Menu>(entity =>
+        {
+            entity.HasKey(m => m.IdMenu);
+            entity.HasMany(m => m.RolMenus)
+                  .WithOne(rm => rm.Menu)
+                  .HasForeignKey(rm => rm.IdMenu)
+                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasMany(m => m.MenuHijos)
+                  .WithOne(h => h.MenuPadre)
+                  .HasForeignKey(h => h.IdMenuPadre)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // Solo llave primaria
+        modelBuilder.Entity<Empleado>(entity => entity.HasKey(e => e.IdEmpleado));
+        modelBuilder.Entity<Usuario>(entity => entity.HasKey(u => u.IdUsuario));
+        modelBuilder.Entity<RolMenu>(entity => entity.HasKey(rm => rm.IdRolMenu));
+        modelBuilder.Entity<Cita>(entity => entity.HasKey(c => c.IdCita));
+        modelBuilder.Entity<Configuracion>(entity => entity.HasKey(c => c.IdConfiguracion));
+        modelBuilder.Entity<NumeroCorrelativo>(entity => entity.HasKey(n => n.IdNumeroCorrelativo));
     }
 }
