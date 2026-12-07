@@ -11,7 +11,6 @@
   <ItemGroup>
     <Folder Include="Controllers\" />
     <Folder Include="Icons\" />
-    <Folder Include="Utilities\" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,6 +23,18 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CentroSalud.InversionOfControl\CentroSalud.InversionOfControl.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Icons\Delete.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Icons\Edit.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

@@ -47,8 +47,8 @@ public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEnt
         try
         {
             IQueryable<TEntity> consulta = filtro == null
-                ? _dbContext.Set<TEntity>()
-                : _dbContext.Set<TEntity>().Where(filtro);
+    ?       _dbContext.Set<TEntity>().AsNoTracking()
+    :       _dbContext.Set<TEntity>().Where(filtro).AsNoTracking();
 
             return await Task.FromResult(consulta);
         }

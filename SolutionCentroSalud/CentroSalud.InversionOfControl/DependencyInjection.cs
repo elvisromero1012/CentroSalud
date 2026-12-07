@@ -13,19 +13,21 @@ public static class DependencyInjection
 {
     public static void InyectarDependencia(this IServiceCollection services, IConfiguration configuration)
     {
-        // Base de datos: la cadena de conexión se lee de appsettings.json
+        // Base de datos: la cadena se lee de appsettings.json
         services.AddDbContext<DbCentroSaludContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("cadenaSQL")));
+            options.UseSqlServer(configuration.GetConnectionString("cadenaSQL")),
+            ServiceLifetime.Transient);
 
-        // Repositorios (capa DAL)
+        // Repositorios (DAL)
         services.AddTransient(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddTransient<ICitaRepository, CitaRepository>();
 
-        // Servicios (capa BLL)
-        services.AddScoped<IEspecialidadService, EspecialidadService>();
-        services.AddScoped<IMedicoService, MedicoService>();
-        services.AddScoped<IPacienteService, PacienteService>();
-        services.AddScoped<IEmpleadoService, EmpleadoService>();
-        services.AddScoped<ICitaService, CitaService>();
+        // Servicios (BLL)
+        services.AddTransient<IEspecialidadService, EspecialidadService>();
+        services.AddTransient<IMedicoService, MedicoService>();
+        services.AddTransient<IPacienteService, PacienteService>();
+        services.AddTransient<IEmpleadoService, EmpleadoService>();
+        services.AddTransient<IDepartamentoService, DepartamentoService>();
+        services.AddTransient<ICitaService, CitaService>();
     }
 }

@@ -1,17 +1,32 @@
-namespace CentroSalud.UI
+using CentroSalud.InversionOfControl;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace CentroSalud.UI;
+
+internal static class Program
 {
-    internal static class Program
+    public static IServiceProvider ServiceProvider { get; private set; } = null!;
+    public static IConfiguration Configuration { get; private set; } = null!;
+
+    [STAThread]
+    static void Main()
     {
-        /// <summary>
-        ///  The main entry point for the application.
-        /// </summary>
-        [STAThread]
-        static void Main()
-        {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
-            ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
-        }
+        ApplicationConfiguration.Initialize();
+
+        Configuration = new ConfigurationBuilder()
+            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+            .Build();
+
+        var services = new ServiceCollection();
+        services.InyectarDependencia(Configuration);
+
+        // Formularios: cada formulario nuevo se registra aquí
+        services.AddTransient<FrmMenu>();
+        services.AddTransient<FrmEspecialidad>();
+
+        ServiceProvider = services.BuildServiceProvider();
+
+        Application.Run(ServiceProvider.GetRequiredService<FrmMenu>());
     }
 }
