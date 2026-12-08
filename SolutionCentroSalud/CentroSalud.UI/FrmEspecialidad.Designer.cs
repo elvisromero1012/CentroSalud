@@ -33,6 +33,8 @@
             pnlEncabezado = new Panel();
             lblTitulo = new Label();
             dgvEspecialidad = new DataGridView();
+            lblFiltro = new Label();
+            cmbFiltroTipo = new ComboBox();
             pnlSuperior.SuspendLayout();
             pnlEncabezado.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvEspecialidad).BeginInit();
@@ -40,6 +42,8 @@
             // 
             // pnlSuperior
             // 
+            pnlSuperior.Controls.Add(cmbFiltroTipo);
+            pnlSuperior.Controls.Add(lblFiltro);
             pnlSuperior.Controls.Add(btnAgregar);
             pnlSuperior.Controls.Add(pnlEncabezado);
             pnlSuperior.Dock = DockStyle.Top;
@@ -100,6 +104,25 @@
             dgvEspecialidad.TabIndex = 1;
             dgvEspecialidad.CellClick += dgvEspecialidad_CellClick;
             // 
+            // lblFiltro
+            // 
+            lblFiltro.AutoSize = true;
+            lblFiltro.Location = new Point(250, 90);
+            lblFiltro.Name = "lblFiltro";
+            lblFiltro.Size = new Size(63, 20);
+            lblFiltro.TabIndex = 2;
+            lblFiltro.Text = "Mostrar:";
+            // 
+            // cmbFiltroTipo
+            // 
+            cmbFiltroTipo.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbFiltroTipo.FormattingEnabled = true;
+            cmbFiltroTipo.Location = new Point(320, 86);
+            cmbFiltroTipo.Name = "cmbFiltroTipo";
+            cmbFiltroTipo.Size = new Size(170, 28);
+            cmbFiltroTipo.TabIndex = 4;
+            cmbFiltroTipo.SelectedIndexChanged += cmbFiltroTipo_SelectedIndexChanged;
+            // 
             // FrmEspecialidad
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -111,6 +134,7 @@
             Text = "Especialidades";
             Load += FrmEspecialidad_Load;
             pnlSuperior.ResumeLayout(false);
+            pnlSuperior.PerformLayout();
             pnlEncabezado.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvEspecialidad).EndInit();
             ResumeLayout(false);
@@ -123,5 +147,7 @@
         private Label lblTitulo;
         private Button btnAgregar;
         private DataGridView dgvEspecialidad;
+        private Label lblFiltro;
+        private ComboBox cmbFiltroTipo;
     }
 }

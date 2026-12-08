@@ -138,7 +138,13 @@ namespace CentroSalud.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CodigoPostal")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Correo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Direccion")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("FechaCreacion")
@@ -150,8 +156,20 @@ namespace CentroSalud.DAL.Migrations
                     b.Property<int>("IdDepartamento")
                         .HasColumnType("int");
 
+                    b.Property<int?>("IdEspecialidad")
+                        .HasColumnType("int");
+
                     b.Property<string>("Nombres")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NumeroSeguridadSocial")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Poblacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Provincia")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Telefono")
@@ -160,6 +178,8 @@ namespace CentroSalud.DAL.Migrations
                     b.HasKey("IdEmpleado");
 
                     b.HasIndex("IdDepartamento");
+
+                    b.HasIndex("IdEspecialidad");
 
                     b.ToTable("Empleados");
                 });
@@ -183,6 +203,9 @@ namespace CentroSalud.DAL.Migrations
 
                     b.Property<string>("Nombre")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TipoPersona")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("IdEspecialidad");
@@ -209,7 +232,13 @@ namespace CentroSalud.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CodigoPostal")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Correo")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Direccion")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Exequatur")
@@ -228,7 +257,19 @@ namespace CentroSalud.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("NumeroSeguridadSocial")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Poblacion")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Provincia")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Telefono")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TipoMedico")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UrlFoto")
@@ -323,6 +364,9 @@ namespace CentroSalud.DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CodigoPostal")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ContactoEmergencia")
                         .HasColumnType("nvarchar(max)");
 
@@ -338,8 +382,17 @@ namespace CentroSalud.DAL.Migrations
                     b.Property<DateTime>("FechaNacimiento")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("IdEspecialidad")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdMedico")
+                        .HasColumnType("int");
+
                     b.Property<string>("Nombres")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NumeroSeguridadSocial")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Seguro")
@@ -355,6 +408,10 @@ namespace CentroSalud.DAL.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("IdPaciente");
+
+                    b.HasIndex("IdEspecialidad");
+
+                    b.HasIndex("IdMedico");
 
                     b.ToTable("Pacientes");
                 });
@@ -489,6 +546,11 @@ namespace CentroSalud.DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("CentroSalud.Entity.Especialidad", null)
+                        .WithMany()
+                        .HasForeignKey("IdEspecialidad")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Departamento");
                 });
 
@@ -511,6 +573,19 @@ namespace CentroSalud.DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("MenuPadre");
+                });
+
+            modelBuilder.Entity("CentroSalud.Entity.Paciente", b =>
+                {
+                    b.HasOne("CentroSalud.Entity.Especialidad", null)
+                        .WithMany()
+                        .HasForeignKey("IdEspecialidad")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("CentroSalud.Entity.Medico", null)
+                        .WithMany()
+                        .HasForeignKey("IdMedico")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("CentroSalud.Entity.RolMenu", b =>

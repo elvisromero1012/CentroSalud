@@ -46,13 +46,19 @@ public class DbCentroSaludContext : DbContext
                   .OnDelete(DeleteBehavior.Restrict);
         });
 
-        // Paciente (1) -> Cita (muchos)
+        // Paciente (1) -> Cita (muchos); y el médico y la ficha del paciente
         modelBuilder.Entity<Paciente>(entity =>
         {
             entity.HasKey(p => p.IdPaciente);
             entity.HasMany(p => p.Citas)
                   .WithOne(c => c.Paciente)
                   .HasForeignKey(c => c.IdPaciente)
+                  .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Medico>().WithMany()
+                  .HasForeignKey(p => p.IdMedico)
+                  .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Especialidad>().WithMany()
+                  .HasForeignKey(p => p.IdEspecialidad)
                   .OnDelete(DeleteBehavior.Restrict);
         });
 
@@ -95,7 +101,14 @@ public class DbCentroSaludContext : DbContext
         });
 
         // Solo llave primaria
-        modelBuilder.Entity<Empleado>(entity => entity.HasKey(e => e.IdEmpleado));
+        modelBuilder.Entity<Empleado>(entity =>
+        {
+            entity.HasKey(e => e.IdEmpleado);
+            entity.HasOne<Especialidad>().WithMany()
+                  .HasForeignKey(e => e.IdEspecialidad)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<Usuario>(entity => entity.HasKey(u => u.IdUsuario));
         modelBuilder.Entity<RolMenu>(entity => entity.HasKey(rm => rm.IdRolMenu));
         modelBuilder.Entity<Cita>(entity => entity.HasKey(c => c.IdCita));

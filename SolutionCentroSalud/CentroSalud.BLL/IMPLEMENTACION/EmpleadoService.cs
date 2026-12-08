@@ -58,6 +58,12 @@ public class EmpleadoService : IEmpleadoService
         existente.Cargo = modelo.Cargo;
         existente.Telefono = modelo.Telefono;
         existente.Correo = modelo.Correo;
+        existente.Direccion = modelo.Direccion;
+        existente.Poblacion = modelo.Poblacion;
+        existente.Provincia = modelo.Provincia;
+        existente.CodigoPostal = modelo.CodigoPostal;
+        existente.NumeroSeguridadSocial = modelo.NumeroSeguridadSocial;
+        existente.IdEspecialidad = modelo.IdEspecialidad;
         existente.FechaIngreso = modelo.FechaIngreso;
         existente.IdDepartamento = modelo.IdDepartamento;
         existente.Activo = modelo.Activo;

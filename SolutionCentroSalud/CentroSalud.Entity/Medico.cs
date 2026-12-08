@@ -19,6 +19,14 @@ public class Medico
     public bool Activo { get; set; }
     public DateTime FechaCreacion { get; set; } = DateTime.Now;
 
+    // Nuevas propiedades
+    public string? Direccion { get; set; }
+    public string? Poblacion { get; set; }
+    public string? Provincia { get; set; }
+    public string? CodigoPostal { get; set; }
+    public string? NumeroSeguridadSocial { get; set; }
+    public string? TipoMedico { get; set; }
+
     public virtual Especialidad? Especialidad { get; set; }
     public virtual ICollection<Cita> Citas { get; set; }
 

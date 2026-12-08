@@ -38,6 +38,10 @@
             chkActivo = new CheckBox();
             btnGuardar = new Button();
             btnCancelar = new Button();
+            lblTipoPersona = new Label();
+            cmbTipoPersona = new ComboBox();
+            btnDatosPersona = new Button();
+            lblResumen = new Label();
             pnlEncabezado.SuspendLayout();
             SuspendLayout();
             // 
@@ -100,7 +104,7 @@
             // lblEstado
             // 
             lblEstado.AutoSize = true;
-            lblEstado.Location = new Point(24, 246);
+            lblEstado.Location = new Point(24, 411);
             lblEstado.Name = "lblEstado";
             lblEstado.Size = new Size(54, 20);
             lblEstado.TabIndex = 5;
@@ -111,7 +115,7 @@
             chkActivo.AutoSize = true;
             chkActivo.Checked = true;
             chkActivo.CheckState = CheckState.Checked;
-            chkActivo.Location = new Point(140, 244);
+            chkActivo.Location = new Point(140, 410);
             chkActivo.Name = "chkActivo";
             chkActivo.Size = new Size(73, 24);
             chkActivo.TabIndex = 6;
@@ -125,7 +129,7 @@
             btnGuardar.FlatStyle = FlatStyle.Flat;
             btnGuardar.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnGuardar.ForeColor = Color.White;
-            btnGuardar.Location = new Point(190, 284);
+            btnGuardar.Location = new Point(34, 456);
             btnGuardar.Name = "btnGuardar";
             btnGuardar.Size = new Size(110, 36);
             btnGuardar.TabIndex = 7;
@@ -139,7 +143,7 @@
             btnCancelar.FlatAppearance.BorderSize = 0;
             btnCancelar.FlatStyle = FlatStyle.Flat;
             btnCancelar.ForeColor = Color.White;
-            btnCancelar.Location = new Point(310, 284);
+            btnCancelar.Location = new Point(163, 456);
             btnCancelar.Name = "btnCancelar";
             btnCancelar.Size = new Size(110, 36);
             btnCancelar.TabIndex = 8;
@@ -147,11 +151,58 @@
             btnCancelar.UseVisualStyleBackColor = false;
             btnCancelar.Click += btnCancelar_Click;
             // 
+            // lblTipoPersona
+            // 
+            lblTipoPersona.AutoSize = true;
+            lblTipoPersona.Location = new Point(12, 254);
+            lblTipoPersona.Name = "lblTipoPersona";
+            lblTipoPersona.Size = new Size(110, 20);
+            lblTipoPersona.TabIndex = 9;
+            lblTipoPersona.Text = "Registrar como";
+            // 
+            // cmbTipoPersona
+            // 
+            cmbTipoPersona.FormattingEnabled = true;
+            cmbTipoPersona.Location = new Point(140, 251);
+            cmbTipoPersona.Name = "cmbTipoPersona";
+            cmbTipoPersona.Size = new Size(270, 28);
+            cmbTipoPersona.TabIndex = 10;
+            cmbTipoPersona.SelectedIndexChanged += cmbTipoPersona_SelectedIndexChanged;
+            // 
+            // btnDatosPersona
+            // 
+            btnDatosPersona.BackColor = Color.FromArgb(0, 89, 79);
+            btnDatosPersona.Enabled = false;
+            btnDatosPersona.FlatAppearance.BorderSize = 0;
+            btnDatosPersona.FlatStyle = FlatStyle.Flat;
+            btnDatosPersona.Font = new Font("Segoe UI", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnDatosPersona.ForeColor = Color.White;
+            btnDatosPersona.Location = new Point(140, 306);
+            btnDatosPersona.Name = "btnDatosPersona";
+            btnDatosPersona.Size = new Size(270, 34);
+            btnDatosPersona.TabIndex = 11;
+            btnDatosPersona.Text = "Agregar persona...";
+            btnDatosPersona.UseVisualStyleBackColor = false;
+            btnDatosPersona.Click += btnDatosPersona_Click;
+            // 
+            // lblResumen
+            // 
+            lblResumen.ForeColor = Color.FromArgb(96, 125, 139);
+            lblResumen.Location = new Point(140, 370);
+            lblResumen.Name = "lblResumen";
+            lblResumen.Size = new Size(270, 22);
+            lblResumen.TabIndex = 12;
+            lblResumen.Text = "(vacío)";
+            // 
             // FrmEspecialidadDetalle
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(434, 336);
+            ClientSize = new Size(434, 515);
+            Controls.Add(lblResumen);
+            Controls.Add(btnDatosPersona);
+            Controls.Add(cmbTipoPersona);
+            Controls.Add(lblTipoPersona);
             Controls.Add(btnCancelar);
             Controls.Add(btnGuardar);
             Controls.Add(chkActivo);
@@ -184,5 +235,9 @@
         private CheckBox chkActivo;
         private Button btnGuardar;
         private Button btnCancelar;
+        private Label lblTipoPersona;
+        private ComboBox cmbTipoPersona;
+        private Button btnDatosPersona;
+        private Label lblResumen;
     }
 }

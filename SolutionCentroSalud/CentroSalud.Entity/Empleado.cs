@@ -18,6 +18,14 @@ public class Empleado
     public bool Activo { get; set; }
     public DateTime FechaCreacion { get; set; } = DateTime.Now;
 
+    // Nuevas propiedades
+    public string? Direccion { get; set; }
+    public string? Poblacion { get; set; }
+    public string? Provincia { get; set; }
+    public string? CodigoPostal { get; set; }
+    public string? NumeroSeguridadSocial { get; set; }
+    public int? IdEspecialidad { get; set; }
+
     // Enlace: su departamento (uno solo)
     public virtual Departamento? Departamento { get; set; }
 }

@@ -61,6 +61,10 @@ public class PacienteService : IPacienteService
         existente.Telefono = modelo.Telefono;
         existente.Direccion = modelo.Direccion;
         existente.Correo = modelo.Correo;
+        existente.CodigoPostal = modelo.CodigoPostal;
+        existente.NumeroSeguridadSocial = modelo.NumeroSeguridadSocial;
+        existente.IdMedico = modelo.IdMedico;
+        existente.IdEspecialidad = modelo.IdEspecialidad;
         existente.TipoSangre = modelo.TipoSangre;
         existente.Seguro = modelo.Seguro;
         existente.ContactoEmergencia = modelo.ContactoEmergencia;

@@ -73,6 +73,12 @@ public class MedicoService : IMedicoService
         existente.Exequatur = modelo.Exequatur;
         existente.Telefono = modelo.Telefono;
         existente.Correo = modelo.Correo;
+        existente.Direccion = modelo.Direccion;
+        existente.Poblacion = modelo.Poblacion;
+        existente.Provincia = modelo.Provincia;
+        existente.CodigoPostal = modelo.CodigoPostal;
+        existente.NumeroSeguridadSocial = modelo.NumeroSeguridadSocial;
+        existente.TipoMedico = modelo.TipoMedico;
         existente.IdEspecialidad = modelo.IdEspecialidad;
         existente.UrlFoto = modelo.UrlFoto;
         existente.NombreFoto = modelo.NombreFoto;

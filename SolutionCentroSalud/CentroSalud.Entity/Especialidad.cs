@@ -12,6 +12,9 @@ public class Especialidad
     public bool Activo { get; set; }
     public DateTime FechaCreacion { get; set; } = DateTime.Now;
 
+    // Nueva propiedad
+    public string? TipoPersona { get; set; }
+
     public virtual ICollection<Medico> Medicos { get; set; }
 
     public Especialidad()

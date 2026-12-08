@@ -21,6 +21,12 @@ public class Paciente
     public bool Activo { get; set; }
     public DateTime FechaCreacion { get; set; } = DateTime.Now;
 
+    // Nuevas propiedades
+    public string? CodigoPostal { get; set; }
+    public string? NumeroSeguridadSocial { get; set; }
+    public int? IdMedico { get; set; }
+    public int? IdEspecialidad { get; set; }
+
     public virtual ICollection<Cita> Citas { get; set; }
 
     public Paciente()
