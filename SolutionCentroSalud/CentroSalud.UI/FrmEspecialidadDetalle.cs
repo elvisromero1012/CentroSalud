@@ -28,8 +28,15 @@ public partial class FrmEspecialidadDetalle : Form
         }
     }
 
+    private bool _guardando;   // evita que se ejecute Guardar dos veces a la vez
+
     private async void btnGuardar_Click(object sender, EventArgs e)
     {
+        if (_guardando) return;
+        _guardando = true;
+        btnGuardar.Enabled = false;
+        btnCancelar.Enabled = false;
+
         try
         {
             var especialidad = new Especialidad
@@ -53,9 +60,26 @@ public partial class FrmEspecialidadDetalle : Form
         }
         catch (Exception ex)
         {
-            // El BLL lanza mensajes claros, por ejemplo "El nombre es obligatorio"
-            MessageBox.Show(ex.Message, "No se pudo guardar",
+            // Se muestra también el error real (InnerException), por ejemplo
+            // "Cannot open database ..." o "server was not found"
+            Exception raiz = ex;
+            while (raiz.InnerException != null) raiz = raiz.InnerException;
+
+            string mensaje = ReferenceEquals(raiz, ex)
+                ? ex.Message
+                : ex.Message + "\n\nDetalle: " + raiz.Message;
+
+            MessageBox.Show(mensaje, "No se pudo guardar",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            _guardando = false;
+            if (!IsDisposed)
+            {
+                btnGuardar.Enabled = true;
+                btnCancelar.Enabled = true;
+            }
         }
     }
 
