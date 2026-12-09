@@ -8,7 +8,10 @@ namespace CentroSalud.UI;
 public partial class FrmPersonaDatos : Form
 {
     private readonly string _tipo;              // "Médico", "Empleado" o "Paciente"
-    private readonly Especialidad _ficha;
+    private Especialidad _ficha = null!;      // se obtiene (y se guarda) al pulsar Aceptar
+    private readonly Func<Task<Especialidad>> _obtenerFicha;
+    private readonly Func<Task> _deshacerFicha;
+    private bool _guardando;                  // evita que Aceptar se ejecute dos veces a la vez
     private readonly IMedicoService _medicoService;
     private readonly IEmpleadoService _empleadoService;
     private readonly IPacienteService _pacienteService;
@@ -17,11 +20,12 @@ public partial class FrmPersonaDatos : Form
     // Nombre de la persona guardada (lo lee la ventana que nos abrió)
     public string? Resumen { get; private set; }
 
-    public FrmPersonaDatos(string tipo, Especialidad ficha)
+    public FrmPersonaDatos(string tipo, string nombreFicha, Func<Task<Especialidad>> obtenerFicha, Func<Task> deshacerFicha)
     {
         InitializeComponent();
         _tipo = tipo;
-        _ficha = ficha;
+        _obtenerFicha = obtenerFicha;
+        _deshacerFicha = deshacerFicha;
 
         var proveedor = Program.ServiceProvider;
         _medicoService = proveedor.GetRequiredService<IMedicoService>();
@@ -31,7 +35,7 @@ public partial class FrmPersonaDatos : Form
 
         Tema.Aplicar(this);
         Text = "Agregar " + tipo.ToLower();
-        lblTitulo.Text = Text + " · " + ficha.Nombre;
+        lblTitulo.Text = Text + " · " + nombreFicha;
 
         cmbTipoMedico.Items.AddRange(new object[] { "Titular", "Interino", "Sustituto" });
         cmbTipoMedico.SelectedIndex = 0;
@@ -128,9 +132,19 @@ public partial class FrmPersonaDatos : Form
 
     private async void btnAceptar_Click(object sender, EventArgs e)
     {
+        if (_guardando) return;
+        _guardando = true;
+        btnAceptar.Enabled = false;
+        btnCancelar.Enabled = false;
+        bool fichaGuardada = false;
+
         try
         {
             ValidarComunes();
+
+            // La ficha se guarda AHORA y no antes, para que Cancelar no deje nada en la base de datos
+            _ficha = await _obtenerFicha();
+            fichaGuardada = true;
 
             switch (_tipo)
             {
@@ -146,8 +160,24 @@ public partial class FrmPersonaDatos : Form
         }
         catch (Exception ex)
         {
+            if (fichaGuardada)
+            {
+                // Si la persona no se pudo guardar y la ficha se acababa de crear, se deshace la ficha
+                try { await _deshacerFicha(); }
+                catch { /* si esto falla, solo se muestra el error original */ }
+            }
+
             MessageBox.Show(ex.Message, "No se pudo guardar",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            _guardando = false;
+            if (!IsDisposed)
+            {
+                btnAceptar.Enabled = true;
+                btnCancelar.Enabled = true;
+            }
         }
     }
 

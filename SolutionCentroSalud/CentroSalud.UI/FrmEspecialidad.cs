@@ -116,8 +116,8 @@ public partial class FrmEspecialidad : Form
                 especialidad.Activo ? Tema.Exito : Tema.TextoSuave;
 
             _utilidad.AgregarImagenDesdeArchivo(@"Icons\info.png", fila, "dgvInfo");
-            _utilidad.AgregarImagenDesdeArchivo(@"Icons\editar.png", fila, "dgvEditar");
-            _utilidad.AgregarImagenDesdeArchivo(@"Icons\eliminar.png", fila, "dgvEliminar");
+            _utilidad.AgregarImagenDesdeArchivo(@"Icons\Edit.png", fila, "dgvEditar");
+            _utilidad.AgregarImagenDesdeArchivo(@"Icons\Delete.png", fila, "dgvEliminar");
         }
     }
 
@@ -155,6 +155,7 @@ public partial class FrmEspecialidad : Form
 
             using var info = new FrmPersonaInfo(seleccionada);
             info.ShowDialog(this);
+            await CargarEspecialidadesAsync();
         }
         else if (columna == "dgvEditar")
         {
