@@ -8,6 +8,7 @@ namespace CentroSalud.UI;
 public partial class FrmPersonaInfo : Form
 {
     private readonly Especialidad _ficha;
+    private int _total;
     private readonly Utilidad _utilidad;
     private bool _eliminando;   // evita eliminar dos veces a la vez
 
@@ -21,7 +22,12 @@ public partial class FrmPersonaInfo : Form
         Tema.EstilizarGrid(dgvInfo);
         dgvInfo.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
         dgvInfo.CellClick += dgvInfo_CellClick;   // clic en el icono de eliminar
-        lblTitulo.Text = "Información · " + ficha.Nombre;
+        Idioma.Registrar(this, ActualizarTitulo);
+    }
+
+    private void ActualizarTitulo()
+    {
+        lblTitulo.Text = Idioma.T("Información") + " · " + _ficha.Nombre + " (" + _total + ")";
     }
 
     private async void FrmPersonaInfo_Load(object sender, EventArgs e)
@@ -54,11 +60,12 @@ public partial class FrmPersonaInfo : Form
                     break;
             }
 
-            lblTitulo.Text = $"{_ficha.TipoPersona}s de «{_ficha.Nombre}» ({total})";
+            _total = total;
+            ActualizarTitulo();
         }
         catch (Exception ex)
         {
-            MessageBox.Show("No se pudo cargar la información: " + ex.Message, "Error",
+            MessageBox.Show(Idioma.T("No se pudo cargar la información") + ": " + Idioma.T(ex.Message), "Error",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -66,7 +73,7 @@ public partial class FrmPersonaInfo : Form
     private void AgregarColumnas(params string[] cabeceras)
     {
         foreach (string cabecera in cabeceras)
-            dgvInfo.Columns.Add(cabecera, cabecera);
+            dgvInfo.Columns.Add(cabecera, Idioma.T(cabecera));
     }
 
     private async Task<int> CargarMedicosAsync(IMedicoService servicio)

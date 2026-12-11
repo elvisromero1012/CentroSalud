@@ -8,6 +8,7 @@ namespace CentroSalud.UI;
 public partial class FrmPersonaDatos : Form
 {
     private readonly string _tipo;              // "Médico", "Empleado" o "Paciente"
+    private readonly string _nombreFicha;
     private Especialidad _ficha = null!;      // se obtiene (y se guarda) al pulsar Aceptar
     private readonly Func<Task<Especialidad>> _obtenerFicha;
     private readonly Func<Task> _deshacerFicha;
@@ -24,6 +25,7 @@ public partial class FrmPersonaDatos : Form
     {
         InitializeComponent();
         _tipo = tipo;
+        _nombreFicha = nombreFicha;
         _obtenerFicha = obtenerFicha;
         _deshacerFicha = deshacerFicha;
 
@@ -34,19 +36,21 @@ public partial class FrmPersonaDatos : Form
         _departamentoService = proveedor.GetRequiredService<IDepartamentoService>();
 
         Tema.Aplicar(this);
-        Text = "Agregar " + tipo.ToLower();
-        lblTitulo.Text = Text + " · " + nombreFicha;
-
-        cmbTipoMedico.Items.AddRange(new object[] { "Titular", "Interino", "Sustituto" });
-        cmbTipoMedico.SelectedIndex = 0;
-        cmbCategoria.Items.AddRange(new object[]
-            { "ATS", "ATS de zona", "Auxiliar de enfermería", "Celador", "Administrativo" });
-        cmbCategoria.SelectedIndex = 0;
         dtpIngreso.MaxDate = DateTime.Today;
         dtpNacimiento.MaxDate = DateTime.Today;
         dtpNacimiento.Value = DateTime.Today.AddYears(-30);
 
         Acomodar();
+        Idioma.Registrar(this, TextosDinamicos);
+    }
+
+    private void TextosDinamicos()
+    {
+        Text = Idioma.T("Agregar " + _tipo.ToLower());
+        lblTitulo.Text = Text + " · " + _nombreFicha;
+
+        Idioma.LlenarCombo(cmbTipoMedico, "Titular", "Interino", "Sustituto");
+        Idioma.LlenarCombo(cmbCategoria, "ATS", "ATS de zona", "Auxiliar de enfermería", "Celador", "Administrativo");
     }
 
     // Muestra solo los campos del tipo elegido y los ordena de arriba abajo
@@ -114,7 +118,7 @@ public partial class FrmPersonaDatos : Form
             }
             else if (_tipo == "Paciente")
             {
-                var medicos = new List<KeyValuePair<int, string>> { new(0, "(Sin asignar)") };
+                var medicos = new List<KeyValuePair<int, string>> { new(0, Idioma.T("(Sin asignar)")) };
                 foreach (Medico m in await _medicoService.ListaAsync())
                     medicos.Add(new(m.IdMedico, m.Nombres + " " + m.Apellidos));
 
@@ -125,7 +129,7 @@ public partial class FrmPersonaDatos : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show("No se pudieron cargar las listas: " + ex.Message, "Error",
+            MessageBox.Show(Idioma.T("No se pudieron cargar las listas") + ": " + Idioma.T(ex.Message), "Error",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
@@ -153,7 +157,7 @@ public partial class FrmPersonaDatos : Form
                 case "Paciente": await GuardarPacienteAsync(); break;
             }
 
-            MessageBox.Show(_tipo + " guardado con éxito.", "Centro de Salud",
+            MessageBox.Show(Idioma.T(_tipo + " guardado con éxito."), Idioma.T("Centro de Salud"),
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             DialogResult = DialogResult.OK;
             Close();
@@ -167,7 +171,7 @@ public partial class FrmPersonaDatos : Form
                 catch { /* si esto falla, solo se muestra el error original */ }
             }
 
-            MessageBox.Show(ex.Message, "No se pudo guardar",
+            MessageBox.Show(Idioma.T(ex.Message), Idioma.T("No se pudo guardar"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         finally
@@ -226,7 +230,7 @@ public partial class FrmPersonaDatos : Form
             Provincia = Texto(txtProvincia),
             CodigoPostal = Texto(txtCodigoPostal),
             NumeroSeguridadSocial = Texto(txtNss),
-            TipoMedico = cmbTipoMedico.SelectedItem?.ToString(),
+            TipoMedico = Idioma.Canonico(cmbTipoMedico.Text),
             IdEspecialidad = _ficha.IdEspecialidad,
             Activo = true
         };
@@ -245,7 +249,7 @@ public partial class FrmPersonaDatos : Form
             Cedula = txtNif.Text.Trim(),
             Nombres = txtNombres.Text.Trim(),
             Apellidos = txtApellidos.Text.Trim(),
-            Cargo = cmbCategoria.Text,
+            Cargo = Idioma.Canonico(cmbCategoria.Text),
             Telefono = Texto(txtTelefono),
             Direccion = Texto(txtDireccion),
             Poblacion = Texto(txtPoblacion),

@@ -23,6 +23,8 @@ public partial class FrmMenu : Form
             if (control is MdiClient cliente)
                 cliente.BackColor = Tema.Fondo;
         }
+
+        Idioma.Registrar(this, TextosDinamicos);
     }
 
     private void mnuSalir_Click(object sender, EventArgs e)
@@ -37,8 +39,28 @@ public partial class FrmMenu : Form
 
     private void mnuAcercaDe_Click(object sender, EventArgs e)
     {
-        MessageBox.Show("Sistema de gestión del Centro de Salud\nEquipo IV - INF325 Programación Visual",
-            "Acerca de", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show(
+            Idioma.T("Sistema de gestión del Centro de Salud") + "\n" +
+            Idioma.T("Equipo IV - INF325 Programación Visual"),
+            Idioma.T("Acerca de"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    // Textos que se arman por código (el resto lo traduce Idioma solo)
+    private void TextosDinamicos()
+    {
+        lblEstado.Text = Idioma.T("Centro de Salud") + "  |  " + DateTime.Now.ToString("dd/MM/yyyy");
+        mnuEspanol.Checked = Idioma.EsEspanol;      // marca el idioma activo
+        mnuIngles.Checked = !Idioma.EsEspanol;
+    }
+
+    private void mnuEspanol_Click(object sender, EventArgs e)
+    {
+        Idioma.Cambiar("es");
+    }
+
+    private void mnuIngles_Click(object sender, EventArgs e)
+    {
+        Idioma.Cambiar("en");
     }
 
     // Abre un formulario como ventana hija; si ya está abierto, solo lo trae al frente

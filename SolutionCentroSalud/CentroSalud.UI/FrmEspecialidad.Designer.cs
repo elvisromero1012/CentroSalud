@@ -29,12 +29,13 @@
         private void InitializeComponent()
         {
             pnlSuperior = new Panel();
+            cmbFiltroTipo = new ComboBox();
+            lblFiltro = new Label();
             btnAgregar = new Button();
             pnlEncabezado = new Panel();
             lblTitulo = new Label();
             dgvEspecialidad = new DataGridView();
-            lblFiltro = new Label();
-            cmbFiltroTipo = new ComboBox();
+            btnCargar = new Button();
             pnlSuperior.SuspendLayout();
             pnlEncabezado.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvEspecialidad).BeginInit();
@@ -42,6 +43,7 @@
             // 
             // pnlSuperior
             // 
+            pnlSuperior.Controls.Add(btnCargar);
             pnlSuperior.Controls.Add(cmbFiltroTipo);
             pnlSuperior.Controls.Add(lblFiltro);
             pnlSuperior.Controls.Add(btnAgregar);
@@ -51,6 +53,25 @@
             pnlSuperior.Name = "pnlSuperior";
             pnlSuperior.Size = new Size(882, 124);
             pnlSuperior.TabIndex = 0;
+            // 
+            // cmbFiltroTipo
+            // 
+            cmbFiltroTipo.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbFiltroTipo.FormattingEnabled = true;
+            cmbFiltroTipo.Location = new Point(320, 86);
+            cmbFiltroTipo.Name = "cmbFiltroTipo";
+            cmbFiltroTipo.Size = new Size(170, 28);
+            cmbFiltroTipo.TabIndex = 4;
+            cmbFiltroTipo.SelectedIndexChanged += cmbFiltroTipo_SelectedIndexChanged;
+            // 
+            // lblFiltro
+            // 
+            lblFiltro.AutoSize = true;
+            lblFiltro.Location = new Point(250, 90);
+            lblFiltro.Name = "lblFiltro";
+            lblFiltro.Size = new Size(63, 20);
+            lblFiltro.TabIndex = 2;
+            lblFiltro.Text = "Mostrar:";
             // 
             // btnAgregar
             // 
@@ -104,24 +125,21 @@
             dgvEspecialidad.TabIndex = 1;
             dgvEspecialidad.CellClick += dgvEspecialidad_CellClick;
             // 
-            // lblFiltro
+            // btnCargar
             // 
-            lblFiltro.AutoSize = true;
-            lblFiltro.Location = new Point(250, 90);
-            lblFiltro.Name = "lblFiltro";
-            lblFiltro.Size = new Size(63, 20);
-            lblFiltro.TabIndex = 2;
-            lblFiltro.Text = "Mostrar:";
-            // 
-            // cmbFiltroTipo
-            // 
-            cmbFiltroTipo.DropDownStyle = ComboBoxStyle.DropDownList;
-            cmbFiltroTipo.FormattingEnabled = true;
-            cmbFiltroTipo.Location = new Point(320, 86);
-            cmbFiltroTipo.Name = "cmbFiltroTipo";
-            cmbFiltroTipo.Size = new Size(170, 28);
-            cmbFiltroTipo.TabIndex = 4;
-            cmbFiltroTipo.SelectedIndexChanged += cmbFiltroTipo_SelectedIndexChanged;
+            btnCargar.BackColor = Color.FromArgb(0, 89, 79);
+            btnCargar.Cursor = Cursors.Hand;
+            btnCargar.FlatAppearance.BorderSize = 0;
+            btnCargar.FlatStyle = FlatStyle.Flat;
+            btnCargar.Font = new Font("Segoe UI", 10F);
+            btnCargar.ForeColor = Color.White;
+            btnCargar.Location = new Point(510, 80);
+            btnCargar.Name = "btnCargar";
+            btnCargar.Size = new Size(150, 36);
+            btnCargar.TabIndex = 5;
+            btnCargar.Text = "Cargar datos";
+            btnCargar.UseVisualStyleBackColor = false;
+            btnCargar.Click += btnCargar_Click;
             // 
             // FrmEspecialidad
             // 
@@ -149,5 +167,6 @@
         private DataGridView dgvEspecialidad;
         private Label lblFiltro;
         private ComboBox cmbFiltroTipo;
+        private Button btnCargar;
     }
 }

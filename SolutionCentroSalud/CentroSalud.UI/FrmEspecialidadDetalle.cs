@@ -9,7 +9,10 @@ public partial class FrmEspecialidadDetalle : Form
     private readonly IEspecialidadService _especialidadService;
     private Especialidad? _modelo;
     private int _agregadas;
-    private bool _creadaAhora;   // true si GuardarFichaAsync acaba de CREAR la ficha (para poder deshacerla)
+    private string? _ultimoNombre;
+
+    // Tipos de ficha tal como se guardan en la base de datos (siempre en español)
+    private static readonly string[] _tipos = { "Ninguno", "Médico", "Empleado", "Paciente" };
 
     public FrmEspecialidadDetalle(IEspecialidadService especialidadService, Especialidad? modelo)
     {
@@ -18,33 +21,47 @@ public partial class FrmEspecialidadDetalle : Form
         _modelo = modelo;
 
         Tema.Aplicar(this);
-        Text = modelo == null ? "Agregar especialidad" : "Editar especialidad";
-        lblTitulo.Text = Text;
-
-        cmbTipoPersona.Items.AddRange(new object[] { "Ninguno", "Médico", "Empleado", "Paciente" });
-        cmbTipoPersona.SelectedIndex = 0;
 
         // Si es edición, se llenan los campos con los datos actuales
+        Idioma.LlenarCombo(cmbTipoPersona, _tipos);
         if (modelo != null)
         {
             txtNombre.Text = modelo.Nombre;
             txtDescripcion.Text = modelo.Descripcion;
             chkActivo.Checked = modelo.Activo;
-            cmbTipoPersona.SelectedItem = modelo.TipoPersona ?? "Ninguno";
+
+            int posicion = Array.IndexOf(_tipos, modelo.TipoPersona);
+            if (posicion > 0) cmbTipoPersona.SelectedIndex = posicion;
+
             // El tipo solo se puede elegir mientras la ficha no tenga uno
             cmbTipoPersona.Enabled = modelo.TipoPersona == null;
         }
 
+        // La ventana se traduce sola y se vuelve a traducir cada vez que cambie el idioma
+        Idioma.Registrar(this, TextosDinamicos);
+    }
+
+    private void TextosDinamicos()
+    {
+        Text = Idioma.T(_modelo == null ? "Agregar especialidad" : "Editar especialidad");
+        lblTitulo.Text = Text;
+
+        Idioma.LlenarCombo(cmbTipoPersona, _tipos);
         ActualizarBoton();
+
+        if (_ultimoNombre != null)
+            lblResumen.Text = string.Format(Idioma.T("Agregado: {0} ({1} en esta sesión)"), _ultimoNombre, _agregadas);
     }
 
     private void ActualizarBoton()
     {
-        bool hayTipo = cmbTipoPersona.SelectedIndex > 0;
+        int indice = cmbTipoPersona.SelectedIndex;
+        bool hayTipo = indice > 0;
+
         btnDatosPersona.Enabled = hayTipo;
         btnDatosPersona.Text = hayTipo
-            ? "Agregar " + cmbTipoPersona.SelectedItem!.ToString()!.ToLower() + "..."
-            : "Agregar persona...";
+            ? Idioma.T("Agregar " + _tipos[indice].ToLower() + "...")
+            : Idioma.T("Agregar persona...");
     }
 
     private void cmbTipoPersona_SelectedIndexChanged(object sender, EventArgs e)
@@ -55,11 +72,7 @@ public partial class FrmEspecialidadDetalle : Form
     // Guarda la ficha (crea o edita). Si era nueva, la ventana pasa a modo edición.
     private async Task<Especialidad> GuardarFichaAsync()
     {
-        _creadaAhora = false;
-
-        string? tipo = cmbTipoPersona.SelectedIndex > 0
-            ? cmbTipoPersona.SelectedItem!.ToString()
-            : null;
+        int indice = cmbTipoPersona.SelectedIndex;
 
         var ficha = new Especialidad
         {
@@ -69,16 +82,14 @@ public partial class FrmEspecialidadDetalle : Form
                 ? null
                 : txtDescripcion.Text.Trim(),
             Activo = chkActivo.Checked,
-            TipoPersona = tipo
+            TipoPersona = indice > 0 ? _tipos[indice] : null
         };
 
         if (_modelo == null)
         {
             Especialidad creada = await _especialidadService.CrearAsync(ficha);
             _modelo = creada;
-            _creadaAhora = true;
-            Text = "Editar especialidad";
-            lblTitulo.Text = Text;
+            TextosDinamicos();                  // el título pasa a "Editar especialidad"
             return creada;
         }
 
@@ -93,52 +104,59 @@ public partial class FrmEspecialidadDetalle : Form
         {
             await GuardarFichaAsync();
 
-            MessageBox.Show("Especialidad guardada con éxito.", "Centro de Salud",
+            MessageBox.Show(Idioma.T("Especialidad guardada con éxito."), Idioma.T("Centro de Salud"),
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
             Close();
         }
         catch (Exception ex)
         {
             // El BLL lanza mensajes claros, por ejemplo "El nombre es obligatorio"
-            MessageBox.Show(ex.Message, "No se pudo guardar",
+            MessageBox.Show(Idioma.T(ex.Message), Idioma.T("No se pudo guardar"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 
-    // Deshace una ficha que se acaba de crear (se usa si la persona no se pudo guardar)
-    private async Task DeshacerFichaAsync()
-    {
-        if (!_creadaAhora || _modelo == null) return;
-
-        await _especialidadService.EliminarAsync(_modelo.IdEspecialidad);
-        _modelo = null;
-        _creadaAhora = false;
-        Text = "Agregar especialidad";
-        lblTitulo.Text = Text;
-    }
-
-    private void btnDatosPersona_Click(object sender, EventArgs e)
+    private async void btnDatosPersona_Click(object sender, EventArgs e)
     {
         try
         {
             if (string.IsNullOrWhiteSpace(txtNombre.Text))
                 throw new ArgumentException("El nombre de la especialidad es obligatorio.");
 
-            string tipo = cmbTipoPersona.SelectedItem!.ToString()!;
+            // La ficha NO se guarda todavía: se guarda cuando la persona pulsa Aceptar.
+            // Si la ficha es nueva y la persona falla, se borra para no dejar basura.
+            bool fichaEraNueva = _modelo == null;
+            string tipo = _tipos[cmbTipoPersona.SelectedIndex];
 
-            // La ficha NO se guarda aquí: se guarda cuando se pulsa Aceptar en la ventana de la persona.
-            // Así, si se cancela, no queda nada guardado.
-            using var datos = new FrmPersonaDatos(tipo, txtNombre.Text.Trim(), GuardarFichaAsync, DeshacerFichaAsync);
+            using var datos = new FrmPersonaDatos(
+                tipo,
+                txtNombre.Text.Trim(),
+                async () =>                                   // obtenerFicha
+                {
+                    Especialidad ficha = await GuardarFichaAsync();
+                    cmbTipoPersona.Enabled = false;
+                    return ficha;
+                },
+                async () =>                                   // deshacerFicha
+                {
+                    if (!fichaEraNueva || _modelo == null) return;
+                    await _especialidadService.EliminarAsync(_modelo.IdEspecialidad);
+                    _modelo = null;
+                    cmbTipoPersona.Enabled = true;
+                    TextosDinamicos();
+                });
+
             if (datos.ShowDialog(this) == DialogResult.OK)
             {
-                cmbTipoPersona.Enabled = false;   // la ficha ya existe con ese tipo
                 _agregadas++;
-                lblResumen.Text = $"Agregado: {datos.Resumen} ({_agregadas} en esta sesión)";
+                _ultimoNombre = datos.Resumen;
+                lblResumen.Text = string.Format(Idioma.T("Agregado: {0} ({1} en esta sesión)"),
+                    _ultimoNombre, _agregadas);
             }
         }
         catch (Exception ex)
         {
-            MessageBox.Show(ex.Message, "No se pudo continuar",
+            MessageBox.Show(Idioma.T(ex.Message), Idioma.T("No se pudo continuar"),
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }

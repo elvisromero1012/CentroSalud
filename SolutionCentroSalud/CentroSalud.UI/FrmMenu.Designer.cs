@@ -30,10 +30,13 @@
         {
             menuPrincipal = new MenuStrip();
             archivoToolStripMenuItem = new ToolStripMenuItem();
-            gestiónToolStripMenuItem = new ToolStripMenuItem();
-            ayudaToolStripMenuItem = new ToolStripMenuItem();
             mnuSalir = new ToolStripMenuItem();
+            gestiónToolStripMenuItem = new ToolStripMenuItem();
             mnuEspecialidades = new ToolStripMenuItem();
+            mnuIdioma = new ToolStripMenuItem();
+            mnuEspanol = new ToolStripMenuItem();
+            mnuIngles = new ToolStripMenuItem();
+            ayudaToolStripMenuItem = new ToolStripMenuItem();
             mnuAcercaDe = new ToolStripMenuItem();
             barraEstado = new StatusStrip();
             lblEstado = new ToolStripStatusLabel();
@@ -46,7 +49,7 @@
             menuPrincipal.BackColor = Color.White;
             menuPrincipal.Font = new Font("Segoe UI", 10F);
             menuPrincipal.ImageScalingSize = new Size(20, 20);
-            menuPrincipal.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gestiónToolStripMenuItem, ayudaToolStripMenuItem });
+            menuPrincipal.Items.AddRange(new ToolStripItem[] { archivoToolStripMenuItem, gestiónToolStripMenuItem, mnuIdioma, ayudaToolStripMenuItem });
             menuPrincipal.Location = new Point(0, 0);
             menuPrincipal.Name = "menuPrincipal";
             menuPrincipal.Size = new Size(1082, 31);
@@ -60,12 +63,47 @@
             archivoToolStripMenuItem.Size = new Size(81, 27);
             archivoToolStripMenuItem.Text = "Archivo";
             // 
+            // mnuSalir
+            // 
+            mnuSalir.Name = "mnuSalir";
+            mnuSalir.Size = new Size(126, 28);
+            mnuSalir.Text = "Salir";
+            mnuSalir.Click += mnuSalir_Click;
+            // 
             // gestiónToolStripMenuItem
             // 
             gestiónToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { mnuEspecialidades });
             gestiónToolStripMenuItem.Name = "gestiónToolStripMenuItem";
             gestiónToolStripMenuItem.Size = new Size(82, 27);
             gestiónToolStripMenuItem.Text = "Gestión";
+            // 
+            // mnuEspecialidades
+            // 
+            mnuEspecialidades.Name = "mnuEspecialidades";
+            mnuEspecialidades.Size = new Size(203, 28);
+            mnuEspecialidades.Text = "Especialidades";
+            mnuEspecialidades.Click += mnuEspecialidades_Click;
+            // 
+            // mnuIdioma
+            // 
+            mnuIdioma.DropDownItems.AddRange(new ToolStripItem[] { mnuEspanol, mnuIngles });
+            mnuIdioma.Name = "mnuIdioma";
+            mnuIdioma.Size = new Size(77, 27);
+            mnuIdioma.Text = "Idioma";
+            // 
+            // mnuEspanol
+            // 
+            mnuEspanol.Name = "mnuEspanol";
+            mnuEspanol.Click += mnuEspanol_Click;
+            mnuEspanol.Size = new Size(224, 28);
+            mnuEspanol.Text = "Español";
+            // 
+            // mnuIngles
+            // 
+            mnuIngles.Name = "mnuIngles";
+            mnuIngles.Click += mnuIngles_Click;
+            mnuIngles.Size = new Size(224, 28);
+            mnuIngles.Text = "English";
             // 
             // ayudaToolStripMenuItem
             // 
@@ -74,24 +112,10 @@
             ayudaToolStripMenuItem.Size = new Size(72, 27);
             ayudaToolStripMenuItem.Text = "Ayuda";
             // 
-            // mnuSalir
-            // 
-            mnuSalir.Name = "mnuSalir";
-            mnuSalir.Size = new Size(224, 28);
-            mnuSalir.Text = "Salir";
-            mnuSalir.Click += mnuSalir_Click;
-            // 
-            // mnuEspecialidades
-            // 
-            mnuEspecialidades.Name = "mnuEspecialidades";
-            mnuEspecialidades.Size = new Size(224, 28);
-            mnuEspecialidades.Text = "Especialidades";
-            mnuEspecialidades.Click += mnuEspecialidades_Click;
-            // 
             // mnuAcercaDe
             // 
             mnuAcercaDe.Name = "mnuAcercaDe";
-            mnuAcercaDe.Size = new Size(224, 28);
+            mnuAcercaDe.Size = new Size(169, 28);
             mnuAcercaDe.Text = "Acerca de";
             mnuAcercaDe.Click += mnuAcercaDe_Click;
             // 
@@ -144,5 +168,8 @@
         private ToolStripMenuItem mnuAcercaDe;
         private StatusStrip barraEstado;
         private ToolStripStatusLabel lblEstado;
+        private ToolStripMenuItem mnuIdioma;
+        private ToolStripMenuItem mnuEspanol;
+        private ToolStripMenuItem mnuIngles;
     }
 }
