@@ -29,13 +29,13 @@
         private void InitializeComponent()
         {
             pnlSuperior = new Panel();
+            btnCargar = new Button();
             cmbFiltroTipo = new ComboBox();
             lblFiltro = new Label();
             btnAgregar = new Button();
             pnlEncabezado = new Panel();
             lblTitulo = new Label();
             dgvEspecialidad = new DataGridView();
-            btnCargar = new Button();
             pnlSuperior.SuspendLayout();
             pnlEncabezado.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvEspecialidad).BeginInit();
@@ -53,6 +53,22 @@
             pnlSuperior.Name = "pnlSuperior";
             pnlSuperior.Size = new Size(882, 124);
             pnlSuperior.TabIndex = 0;
+            // 
+            // btnCargar
+            // 
+            btnCargar.BackColor = Color.FromArgb(0, 89, 79);
+            btnCargar.Cursor = Cursors.Hand;
+            btnCargar.FlatAppearance.BorderSize = 0;
+            btnCargar.FlatStyle = FlatStyle.Flat;
+            btnCargar.Font = new Font("Segoe UI", 10F);
+            btnCargar.ForeColor = Color.White;
+            btnCargar.Location = new Point(510, 80);
+            btnCargar.Name = "btnCargar";
+            btnCargar.Size = new Size(150, 36);
+            btnCargar.TabIndex = 5;
+            btnCargar.Text = "Cargar datos";
+            btnCargar.UseVisualStyleBackColor = false;
+            btnCargar.Click += btnCargar_Click;
             // 
             // cmbFiltroTipo
             // 
@@ -124,22 +140,6 @@
             dgvEspecialidad.Size = new Size(882, 349);
             dgvEspecialidad.TabIndex = 1;
             dgvEspecialidad.CellClick += dgvEspecialidad_CellClick;
-            // 
-            // btnCargar
-            // 
-            btnCargar.BackColor = Color.FromArgb(0, 89, 79);
-            btnCargar.Cursor = Cursors.Hand;
-            btnCargar.FlatAppearance.BorderSize = 0;
-            btnCargar.FlatStyle = FlatStyle.Flat;
-            btnCargar.Font = new Font("Segoe UI", 10F);
-            btnCargar.ForeColor = Color.White;
-            btnCargar.Location = new Point(510, 80);
-            btnCargar.Name = "btnCargar";
-            btnCargar.Size = new Size(150, 36);
-            btnCargar.TabIndex = 5;
-            btnCargar.Text = "Cargar datos";
-            btnCargar.UseVisualStyleBackColor = false;
-            btnCargar.Click += btnCargar_Click;
             // 
             // FrmEspecialidad
             // 

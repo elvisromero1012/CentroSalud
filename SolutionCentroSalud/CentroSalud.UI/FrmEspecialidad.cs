@@ -259,12 +259,6 @@ public partial class FrmEspecialidad : Form
         }
     }
 
-    // Botón opcional "Guardar lista": guarda todas las que se muestran
-    private void btnGuardarLista_Click(object sender, EventArgs e)
-    {
-        GuardarArchivo(ListaFiltrada(), "especialidades");
-    }
-
     // ---------- CARGAR DESDE ARCHIVO ----------
     private async void btnCargar_Click(object sender, EventArgs e)
     {
