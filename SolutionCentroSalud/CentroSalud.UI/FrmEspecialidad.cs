@@ -17,6 +17,15 @@ public partial class FrmEspecialidad : Form
     // Opciones del filtro, tal como se guardan en la base de datos (siempre en español)
     private static readonly string[] _filtros = { "Todos", "Médico", "Empleado", "Paciente", "Sin tipo" };
 
+    // Columnas de la persona en el archivo (todas las filas llevan todas las columnas)
+    private static readonly string[] _columnasPersona =
+    {
+        "PersonaCedula", "PersonaNombres", "PersonaApellidos", "PersonaTelefono",
+        "PersonaDireccion", "PersonaPoblacion", "PersonaProvincia", "PersonaCodigoPostal",
+        "PersonaNss", "PersonaExequatur", "PersonaTipoMedico", "PersonaCargo",
+        "PersonaDepartamento", "PersonaFechaIngreso", "PersonaFechaNacimiento", "PersonaMedicoCedula"
+    };
+
     public FrmEspecialidad(IEspecialidadService especialidadService)
     {
         InitializeComponent();
@@ -183,7 +192,7 @@ public partial class FrmEspecialidad : Form
         {
             // Guarda esta especialidad en un archivo
             if (seleccionada != null)
-                GuardarArchivo(new List<Especialidad> { seleccionada }, seleccionada.Nombre);
+                await GuardarArchivoAsync(new List<Especialidad> { seleccionada }, seleccionada.Nombre);
         }
         else if (columna == "dgvEditar")
         {
@@ -216,8 +225,8 @@ public partial class FrmEspecialidad : Form
 
     // ---------- GUARDAR EN ARCHIVO ----------
 
-    // Guarda las especialidades indicadas en un archivo JSON, CSV o TXT
-    private void GuardarArchivo(List<Especialidad> especialidades, string nombreSugerido)
+    // Guarda las especialidades indicadas (con sus personas) en un archivo JSON, CSV o TXT
+    private async Task GuardarArchivoAsync(List<Especialidad> especialidades, string nombreSugerido)
     {
         if (especialidades.Count == 0)
         {
@@ -236,20 +245,73 @@ public partial class FrmEspecialidad : Form
 
         try
         {
-            // El archivo siempre usa los mismos nombres de campo, sin importar el idioma
-            var registros = especialidades.Select(x => new Dictionary<string, string>
+            var proveedor = Program.ServiceProvider;
+            List<Medico> medicos = await proveedor.GetRequiredService<IMedicoService>().ListaAsync();
+            List<Empleado> empleados = await proveedor.GetRequiredService<IEmpleadoService>().ListaAsync();
+            List<Paciente> pacientes = await proveedor.GetRequiredService<IPacienteService>().ListaAsync();
+            Dictionary<int, string> departamentos = (await proveedor.GetRequiredService<IDepartamentoService>().ListaAsync())
+                .ToDictionary(d => d.IdDepartamento, d => d.Nombre);
+            Dictionary<int, string> cedulaMedico = medicos.ToDictionary(m => m.IdMedico, m => m.Cedula);
+
+            // El archivo siempre usa los mismos nombres de campo, sin importar el idioma.
+            // Una fila por persona; la especialidad se repite en cada fila.
+            var registros = new List<Dictionary<string, string>>();
+            int totalPersonas = 0;
+
+            foreach (Especialidad x in especialidades)
             {
-                ["Nombre"] = x.Nombre,
-                ["Descripcion"] = x.Descripcion ?? "",
-                ["Tipo"] = x.TipoPersona ?? "",
-                ["Activo"] = x.Activo ? "true" : "false",
-                ["Personas"] = ContarPersonas(x).ToString()
-            }).ToList();
+                var filas = new List<Dictionary<string, string>>();
+
+                switch (x.TipoPersona)
+                {
+                    case "Médico":
+                        foreach (Medico m in medicos.Where(m => m.IdEspecialidad == x.IdEspecialidad))
+                        {
+                            var f = NuevaFila(x);
+                            LlenarComunes(f, m.Cedula, m.Nombres, m.Apellidos, m.Telefono, m.Direccion,
+                                m.Poblacion, m.Provincia, m.CodigoPostal, m.NumeroSeguridadSocial);
+                            f["PersonaExequatur"] = m.Exequatur ?? "";
+                            f["PersonaTipoMedico"] = m.TipoMedico ?? "";
+                            filas.Add(f);
+                        }
+                        break;
+
+                    case "Empleado":
+                        foreach (Empleado e in empleados.Where(e => e.IdEspecialidad == x.IdEspecialidad))
+                        {
+                            var f = NuevaFila(x);
+                            LlenarComunes(f, e.Cedula, e.Nombres, e.Apellidos, e.Telefono, e.Direccion,
+                                e.Poblacion, e.Provincia, e.CodigoPostal, e.NumeroSeguridadSocial);
+                            f["PersonaCargo"] = e.Cargo ?? "";
+                            f["PersonaDepartamento"] = departamentos.TryGetValue(e.IdDepartamento, out string? d) ? d : "";
+                            f["PersonaFechaIngreso"] = e.FechaIngreso.ToString("yyyy-MM-dd");
+                            filas.Add(f);
+                        }
+                        break;
+
+                    case "Paciente":
+                        foreach (Paciente p in pacientes.Where(p => p.IdEspecialidad == x.IdEspecialidad))
+                        {
+                            var f = NuevaFila(x);
+                            LlenarComunes(f, p.Cedula, p.Nombres, p.Apellidos, p.Telefono, p.Direccion,
+                                null, null, p.CodigoPostal, p.NumeroSeguridadSocial);
+                            f["PersonaFechaNacimiento"] = p.FechaNacimiento.ToString("yyyy-MM-dd");
+                            f["PersonaMedicoCedula"] = p.IdMedico != null && cedulaMedico.TryGetValue(p.IdMedico.Value, out string? c) ? c : "";
+                            filas.Add(f);
+                        }
+                        break;
+                }
+
+                totalPersonas += filas.Count;
+                if (filas.Count == 0) filas.Add(NuevaFila(x));   // especialidad sin personas
+                registros.AddRange(filas);
+            }
 
             Archivos.Guardar(dialogo.FileName, registros);
 
             MessageBox.Show(
-                string.Format(Idioma.T("Se guardaron {0} especialidad(es) en:\n{1}"), registros.Count, dialogo.FileName),
+                string.Format(Idioma.T("Se guardaron {0} especialidad(es) en:\n{1}"), especialidades.Count, dialogo.FileName)
+                + "\n" + totalPersonas + " " + Idioma.T("persona(s)"),
                 Idioma.T("Guardar especialidades"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex)
@@ -258,6 +320,40 @@ public partial class FrmEspecialidad : Form
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
+
+    // Una fila con los datos de la especialidad y las columnas de persona vacías
+    private static Dictionary<string, string> NuevaFila(Especialidad x)
+    {
+        var fila = new Dictionary<string, string>
+        {
+            ["Nombre"] = x.Nombre,
+            ["Descripcion"] = x.Descripcion ?? "",
+            ["Tipo"] = x.TipoPersona ?? "",
+            ["Activo"] = x.Activo ? "true" : "false"
+        };
+        foreach (string columna in _columnasPersona) fila[columna] = "";
+        return fila;
+    }
+
+    // Datos que tienen en común médicos, empleados y pacientes
+    private static void LlenarComunes(Dictionary<string, string> f, string cedula, string nombres,
+        string apellidos, string? telefono, string? direccion, string? poblacion,
+        string? provincia, string? codigoPostal, string? nss)
+    {
+        f["PersonaCedula"] = cedula;
+        f["PersonaNombres"] = nombres;
+        f["PersonaApellidos"] = apellidos;
+        f["PersonaTelefono"] = telefono ?? "";
+        f["PersonaDireccion"] = direccion ?? "";
+        f["PersonaPoblacion"] = poblacion ?? "";
+        f["PersonaProvincia"] = provincia ?? "";
+        f["PersonaCodigoPostal"] = codigoPostal ?? "";
+        f["PersonaNss"] = nss ?? "";
+    }
+
+    private static DateTime? Fecha(string texto)
+        => DateTime.TryParseExact(texto, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+               System.Globalization.DateTimeStyles.None, out DateTime fecha) ? fecha : null;
 
     // ---------- CARGAR DESDE ARCHIVO ----------
     private async void btnCargar_Click(object sender, EventArgs e)
@@ -280,38 +376,78 @@ public partial class FrmEspecialidad : Form
             }
 
             int nuevas = 0;
+            int personasNuevas = 0;
             var omitidas = new List<string>();
 
-            foreach (var registro in registros)
+            var proveedor = Program.ServiceProvider;
+            List<Departamento> departamentos = await proveedor.GetRequiredService<IDepartamentoService>().ListaAsync();
+            List<Medico> medicos = await proveedor.GetRequiredService<IMedicoService>().ListaAsync();
+
+            // Cada grupo = una especialidad con sus filas de personas
+            foreach (var grupo in registros.GroupBy(r => Valor(r, "Nombre")))
             {
-                string nombre = Valor(registro, "Nombre");
+                string nombre = grupo.Key;
+                var primero = grupo.First();
+                Especialidad ficha;
+
                 try
                 {
-                    string tipo = Valor(registro, "Tipo");
+                    string tipo = Valor(primero, "Tipo");
                     if (tipo != "" && tipo != "Médico" && tipo != "Empleado" && tipo != "Paciente")
                         throw new ArgumentException("El tipo debe ser Médico, Empleado o Paciente.");
 
-                    string descripcion = Valor(registro, "Descripcion");
+                    Especialidad? existente = _lista.FirstOrDefault(x =>
+                        x.Nombre.Equals(nombre, StringComparison.OrdinalIgnoreCase));
 
-                    // El servicio valida (nombre obligatorio, no repetido, etc.)
-                    await _especialidadService.CrearAsync(new Especialidad
+                    if (existente != null)
                     {
-                        Nombre = nombre,
-                        Descripcion = descripcion == "" ? null : descripcion,
-                        TipoPersona = tipo == "" ? null : tipo,
-                        Activo = EsActivo(Valor(registro, "Activo"))
-                    });
-                    nuevas++;
+                        // Ya existe: no se duplica, solo se le agregan las personas del archivo
+                        if (tipo != "" && existente.TipoPersona != tipo)
+                            throw new InvalidOperationException("La especialidad ya existe con otro tipo.");
+                        ficha = existente;
+                    }
+                    else
+                    {
+                        string descripcion = Valor(primero, "Descripcion");
+
+                        // El servicio valida (nombre obligatorio, no repetido, etc.)
+                        ficha = await _especialidadService.CrearAsync(new Especialidad
+                        {
+                            Nombre = nombre,
+                            Descripcion = descripcion == "" ? null : descripcion,
+                            TipoPersona = tipo == "" ? null : tipo,
+                            Activo = EsActivo(Valor(primero, "Activo"))
+                        });
+                        _lista.Add(ficha);
+                        nuevas++;
+                    }
                 }
                 catch (Exception ex)
                 {
-                    // Un registro con problemas no detiene a los demás
+                    // Una especialidad con problemas no detiene a las demás
                     omitidas.Add(nombre + ": " + Idioma.T(ex.Message));
+                    continue;
+                }
+
+                // Las personas de esta especialidad
+                foreach (var fila in grupo.Where(f => Valor(f, "PersonaCedula") != ""))
+                {
+                    try
+                    {
+                        await CrearPersonaAsync(ficha, fila, departamentos, medicos);
+                        personasNuevas++;
+                    }
+                    catch (Exception ex)
+                    {
+                        omitidas.Add(Valor(fila, "PersonaNombres") + " " + Valor(fila, "PersonaApellidos")
+                            + ": " + Idioma.T(ex.Message));
+                    }
                 }
             }
 
             string mensaje = string.Format(Idioma.T("Carga terminada.\nNuevas: {0}\nOmitidas: {1}"),
                 nuevas, omitidas.Count);
+            mensaje += "\n" + Idioma.T("Personas") + ": " + personasNuevas;
             if (omitidas.Count > 0)
                 mensaje += "\n\n" + string.Join("\n", omitidas.Take(5));
 
@@ -324,6 +460,103 @@ public partial class FrmEspecialidad : Form
         {
             MessageBox.Show(Idioma.T(ex.Message), Idioma.T("Cargar especialidades"),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
+    // Crea una persona (médico, empleado o paciente) dentro de la especialidad
+    private async Task CrearPersonaAsync(Especialidad ficha, Dictionary<string, string> f,
+        List<Departamento> departamentos, List<Medico> medicos)
+    {
+        var proveedor = Program.ServiceProvider;
+        string? Opcional(string campo) { string v = Valor(f, campo); return v == "" ? null : v; }
+
+        switch (ficha.TipoPersona)
+        {
+            case "Médico":
+                {
+                    Medico medico = await proveedor.GetRequiredService<IMedicoService>().CrearAsync(new Medico
+                    {
+                        Cedula = Valor(f, "PersonaCedula"),
+                        Nombres = Valor(f, "PersonaNombres"),
+                        Apellidos = Valor(f, "PersonaApellidos"),
+                        Telefono = Opcional("PersonaTelefono"),
+                        Direccion = Opcional("PersonaDireccion"),
+                        Poblacion = Opcional("PersonaPoblacion"),
+                        Provincia = Opcional("PersonaProvincia"),
+                        CodigoPostal = Opcional("PersonaCodigoPostal"),
+                        NumeroSeguridadSocial = Opcional("PersonaNss"),
+                        Exequatur = Opcional("PersonaExequatur"),
+                        TipoMedico = Opcional("PersonaTipoMedico"),
+                        IdEspecialidad = ficha.IdEspecialidad,
+                        Activo = true
+                    });
+                    medicos.Add(medico);          // para que los pacientes del archivo lo encuentren
+                    break;
+                }
+
+            case "Empleado":
+                {
+                    string nombreDep = Valor(f, "PersonaDepartamento");
+                    if (nombreDep == "") nombreDep = "General";
+
+                    Departamento? dep = departamentos.FirstOrDefault(d =>
+                        d.Nombre.Equals(nombreDep, StringComparison.OrdinalIgnoreCase));
+                    if (dep == null)
+                    {
+                        dep = await proveedor.GetRequiredService<IDepartamentoService>().CrearAsync(
+                            new Departamento { Nombre = nombreDep, Descripcion = nombreDep, Activo = true });
+                        departamentos.Add(dep);
+                    }
+
+                    await proveedor.GetRequiredService<IEmpleadoService>().CrearAsync(new Empleado
+                    {
+                        Cedula = Valor(f, "PersonaCedula"),
+                        Nombres = Valor(f, "PersonaNombres"),
+                        Apellidos = Valor(f, "PersonaApellidos"),
+                        Telefono = Opcional("PersonaTelefono"),
+                        Direccion = Opcional("PersonaDireccion"),
+                        Poblacion = Opcional("PersonaPoblacion"),
+                        Provincia = Opcional("PersonaProvincia"),
+                        CodigoPostal = Opcional("PersonaCodigoPostal"),
+                        NumeroSeguridadSocial = Opcional("PersonaNss"),
+                        Cargo = Opcional("PersonaCargo"),
+                        FechaIngreso = Fecha(Valor(f, "PersonaFechaIngreso")) ?? DateTime.Today,
+                        IdDepartamento = dep.IdDepartamento,
+                        IdEspecialidad = ficha.IdEspecialidad,
+                        Activo = true
+                    });
+                    break;
+                }
+
+            case "Paciente":
+                {
+                    DateTime nacimiento = Fecha(Valor(f, "PersonaFechaNacimiento"))
+                        ?? throw new ArgumentException("Debe indicar la fecha de nacimiento.");
+
+                    string cedulaMedico = Valor(f, "PersonaMedicoCedula");
+                    int? idMedico = cedulaMedico == ""
+                        ? null
+                        : medicos.FirstOrDefault(m => m.Cedula == cedulaMedico)?.IdMedico;
+
+                    await proveedor.GetRequiredService<IPacienteService>().CrearAsync(new Paciente
+                    {
+                        Cedula = Valor(f, "PersonaCedula"),
+                        Nombres = Valor(f, "PersonaNombres"),
+                        Apellidos = Valor(f, "PersonaApellidos"),
+                        Telefono = Opcional("PersonaTelefono"),
+                        Direccion = Opcional("PersonaDireccion"),
+                        CodigoPostal = Opcional("PersonaCodigoPostal"),
+                        NumeroSeguridadSocial = Opcional("PersonaNss"),
+                        FechaNacimiento = nacimiento,
+                        IdMedico = idMedico,
+                        IdEspecialidad = ficha.IdEspecialidad,
+                        Activo = true
+                    });
+                    break;
+                }
+
+            default:
+                throw new ArgumentException("El tipo debe ser Médico, Empleado o Paciente.");
         }
     }
 

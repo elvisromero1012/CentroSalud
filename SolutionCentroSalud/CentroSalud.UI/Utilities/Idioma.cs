@@ -77,6 +77,9 @@ public static class Idioma
         ["Carga terminada.\nNuevas: {0}\nOmitidas: {1}"] = "Load finished.\nNew: {0}\nSkipped: {1}",
         ["El tipo debe ser Médico, Empleado o Paciente."] = "The type must be Doctor, Employee or Patient.",
         ["Solo se pueden cargar archivos .json, .csv o .txt."] = "Only .json, .csv or .txt files can be loaded.",
+        ["persona(s)"] = "person(s)",
+        ["Personas"] = "People",
+        ["La especialidad ya existe con otro tipo."] = "The specialty already exists with a different type.",
 
         // Ventana de datos de la persona
         ["NIF / Cédula"] = "ID number (NIF)",
@@ -117,7 +120,7 @@ public static class Idioma
         ["El número de seguridad social solo puede tener números."] = "The social security number can only contain numbers.",
 
         // Ventana de información
-        ["C. postal"] = "Postal code",
+        ["C. postal"] = "ZIP code",
         ["Nº seg. social"] = "Soc. sec. no.",
         ["Ingreso"] = "Hired",
         ["Nacimiento"] = "Born",
@@ -241,9 +244,9 @@ public static class Idioma
     }
 
     // Busca el texto en el diccionario (ignora el "&" de las teclas rápidas del menú)
-    private static string Convertir(string texto)
+    private static string Convertir(string? texto)
     {
-        if (string.IsNullOrEmpty(texto)) return texto;
+        if (string.IsNullOrEmpty(texto)) return texto ?? "";
 
         var mapa = EsEspanol ? _enAEs : _esAEn;
         bool conAtajo = texto.Contains('&');
