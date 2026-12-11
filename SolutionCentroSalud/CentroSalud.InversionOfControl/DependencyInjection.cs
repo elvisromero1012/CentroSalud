@@ -29,5 +29,8 @@ public static class DependencyInjection
         services.AddTransient<IEmpleadoService, EmpleadoService>();
         services.AddTransient<IDepartamentoService, DepartamentoService>();
         services.AddTransient<ICitaService, CitaService>();
+        services.AddTransient<IHorarioService, HorarioService>();
+        services.AddTransient<ISustitucionService, SustitucionService>();
+        services.AddTransient<IVacacionService, VacacionService>();
     }
 }

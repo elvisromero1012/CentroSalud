@@ -21,6 +21,9 @@ public class DbCentroSaludContext : DbContext
     public DbSet<Menu> Menus { get; set; }
     public DbSet<RolMenu> RolMenus { get; set; }
     public DbSet<Cita> Citas { get; set; }
+    public DbSet<Horario> Horarios { get; set; }
+    public DbSet<Sustitucion> Sustituciones { get; set; }
+    public DbSet<Vacacion> Vacaciones { get; set; }
     public DbSet<Configuracion> Configuraciones { get; set; }
     public DbSet<NumeroCorrelativo> NumerosCorrelativos { get; set; }
 
@@ -114,5 +117,40 @@ public class DbCentroSaludContext : DbContext
         modelBuilder.Entity<Cita>(entity => entity.HasKey(c => c.IdCita));
         modelBuilder.Entity<Configuracion>(entity => entity.HasKey(c => c.IdConfiguracion));
         modelBuilder.Entity<NumeroCorrelativo>(entity => entity.HasKey(n => n.IdNumeroCorrelativo));
+
+        // Médico (1) -> Horario (muchos). Si se borra el médico, se borran sus horarios.
+        modelBuilder.Entity<Horario>(entity =>
+        {
+            entity.HasKey(h => h.IdHorario);
+            entity.HasOne(h => h.Medico)
+                  .WithMany()
+                  .HasForeignKey(h => h.IdMedico)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Médico (1) -> Sustitucion (muchos)
+        modelBuilder.Entity<Sustitucion>(entity =>
+        {
+            entity.HasKey(s => s.IdSustitucion);
+            entity.HasOne(s => s.Medico)
+                  .WithMany()
+                  .HasForeignKey(s => s.IdMedico)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // Vacacion: pertenece a un médico O a un empleado (los dos Id aceptan null)
+        modelBuilder.Entity<Vacacion>(entity =>
+        {
+            entity.HasKey(v => v.IdVacacion);
+            entity.HasOne(v => v.Medico)
+                  .WithMany()
+                  .HasForeignKey(v => v.IdMedico)
+                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(v => v.Empleado)
+                  .WithMany()
+                  .HasForeignKey(v => v.IdEmpleado)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
     }
 }

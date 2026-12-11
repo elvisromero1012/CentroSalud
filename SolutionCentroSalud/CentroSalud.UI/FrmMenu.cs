@@ -24,6 +24,11 @@ public partial class FrmMenu : Form
                 cliente.BackColor = Tema.Fondo;
         }
 
+        // Menús nuevos de Gestión (se crean por código: el Designer no se toca)
+        AgregarMenuGestion("Horarios", () => AbrirHijo<FrmHorarios>());
+        AgregarMenuGestion("Sustituciones", () => AbrirHijo<FrmSustituciones>());
+        AgregarMenuGestion("Vacaciones", () => AbrirHijo<FrmVacaciones>());
+
         Idioma.Registrar(this, TextosDinamicos);
     }
 
@@ -61,6 +66,14 @@ public partial class FrmMenu : Form
     private void mnuIngles_Click(object sender, EventArgs e)
     {
         Idioma.Cambiar("en");
+    }
+
+    // Agrega una opción al menú Gestión y le dice qué ventana abrir
+    private void AgregarMenuGestion(string texto, Action abrirVentana)
+    {
+        var opcion = new ToolStripMenuItem(texto);
+        opcion.Click += (s, e) => abrirVentana();
+        gestiónToolStripMenuItem.DropDownItems.Add(opcion);
     }
 
     // Abre un formulario como ventana hija; si ya está abierto, solo lo trae al frente

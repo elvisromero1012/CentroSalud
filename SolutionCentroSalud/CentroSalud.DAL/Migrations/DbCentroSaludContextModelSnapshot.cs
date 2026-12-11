@@ -213,6 +213,33 @@ namespace CentroSalud.DAL.Migrations
                     b.ToTable("Especialidades");
                 });
 
+            modelBuilder.Entity("CentroSalud.Entity.Horario", b =>
+                {
+                    b.Property<int>("IdHorario")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdHorario"));
+
+                    b.Property<int>("DiaSemana")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan>("HoraFin")
+                        .HasColumnType("time");
+
+                    b.Property<TimeSpan>("HoraInicio")
+                        .HasColumnType("time");
+
+                    b.Property<int>("IdMedico")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdHorario");
+
+                    b.HasIndex("IdMedico");
+
+                    b.ToTable("Horarios");
+                });
+
             modelBuilder.Entity("CentroSalud.Entity.Medico", b =>
                 {
                     b.Property<int>("IdMedico")
@@ -471,6 +498,30 @@ namespace CentroSalud.DAL.Migrations
                     b.ToTable("RolMenus");
                 });
 
+            modelBuilder.Entity("CentroSalud.Entity.Sustitucion", b =>
+                {
+                    b.Property<int>("IdSustitucion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdSustitucion"));
+
+                    b.Property<DateTime>("FechaAlta")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaBaja")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("IdMedico")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdSustitucion");
+
+                    b.HasIndex("IdMedico");
+
+                    b.ToTable("Sustituciones");
+                });
+
             modelBuilder.Entity("CentroSalud.Entity.Usuario", b =>
                 {
                     b.Property<int>("IdUsuario")
@@ -519,6 +570,38 @@ namespace CentroSalud.DAL.Migrations
                     b.ToTable("Usuarios");
                 });
 
+            modelBuilder.Entity("CentroSalud.Entity.Vacacion", b =>
+                {
+                    b.Property<int>("IdVacacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdVacacion"));
+
+                    b.Property<DateTime>("FechaFin")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaInicio")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("IdEmpleado")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("IdMedico")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Observaciones")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("IdVacacion");
+
+                    b.HasIndex("IdEmpleado");
+
+                    b.HasIndex("IdMedico");
+
+                    b.ToTable("Vacaciones");
+                });
+
             modelBuilder.Entity("CentroSalud.Entity.Cita", b =>
                 {
                     b.HasOne("CentroSalud.Entity.Medico", "Medico")
@@ -552,6 +635,17 @@ namespace CentroSalud.DAL.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Departamento");
+                });
+
+            modelBuilder.Entity("CentroSalud.Entity.Horario", b =>
+                {
+                    b.HasOne("CentroSalud.Entity.Medico", "Medico")
+                        .WithMany()
+                        .HasForeignKey("IdMedico")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medico");
                 });
 
             modelBuilder.Entity("CentroSalud.Entity.Medico", b =>
@@ -607,6 +701,17 @@ namespace CentroSalud.DAL.Migrations
                     b.Navigation("Rol");
                 });
 
+            modelBuilder.Entity("CentroSalud.Entity.Sustitucion", b =>
+                {
+                    b.HasOne("CentroSalud.Entity.Medico", "Medico")
+                        .WithMany()
+                        .HasForeignKey("IdMedico")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Medico");
+                });
+
             modelBuilder.Entity("CentroSalud.Entity.Usuario", b =>
                 {
                     b.HasOne("CentroSalud.Entity.Rol", "Rol")
@@ -616,6 +721,23 @@ namespace CentroSalud.DAL.Migrations
                         .IsRequired();
 
                     b.Navigation("Rol");
+                });
+
+            modelBuilder.Entity("CentroSalud.Entity.Vacacion", b =>
+                {
+                    b.HasOne("CentroSalud.Entity.Empleado", "Empleado")
+                        .WithMany()
+                        .HasForeignKey("IdEmpleado")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("CentroSalud.Entity.Medico", "Medico")
+                        .WithMany()
+                        .HasForeignKey("IdMedico")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Empleado");
+
+                    b.Navigation("Medico");
                 });
 
             modelBuilder.Entity("CentroSalud.Entity.Departamento", b =>

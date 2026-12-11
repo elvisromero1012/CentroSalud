@@ -24,6 +24,9 @@ internal static class Program
         // Formularios: cada formulario nuevo se registra aquí
         services.AddTransient<FrmMenu>();
         services.AddTransient<FrmEspecialidad>();
+        services.AddTransient<FrmHorarios>();
+        services.AddTransient<FrmSustituciones>();
+        services.AddTransient<FrmVacaciones>();
 
         ServiceProvider = services.BuildServiceProvider();
 
